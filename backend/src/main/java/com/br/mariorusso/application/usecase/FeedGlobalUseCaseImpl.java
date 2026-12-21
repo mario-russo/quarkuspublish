@@ -10,9 +10,11 @@ import java.util.List;
 @ApplicationScoped
 public class FeedGlobalUseCaseImpl implements IFeedGlobalUseCase {
 
-    @Inject
-    private BuscaFeedGlobalRespository buscaFeed;
+    private final BuscaFeedGlobalRespository buscaFeed;
 
+    FeedGlobalUseCaseImpl(BuscaFeedGlobalRespository busca){
+         this.buscaFeed = busca;
+     }
 
     @Override
     public List<Publicacao> buscarFeedGlobal(int pagina, int tamanhoPagina) {

@@ -6,5 +6,5 @@ import java.util.List;
 
 public interface IFeedGlobalUseCase {
 
-   public List<Publicacao> buscarFeedGlobal(int pagina, int tamanhoPagina);
+   List<Publicacao> buscarFeedGlobal(int pagina, int tamanhoPagina);
 }

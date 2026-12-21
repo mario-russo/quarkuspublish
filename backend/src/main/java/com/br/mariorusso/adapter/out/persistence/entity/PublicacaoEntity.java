@@ -2,10 +2,14 @@ package com.br.mariorusso.adapter.out.persistence.entity;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import com.br.mariorusso.domain.model.Publicacao;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.quarkus.hibernate.orm.panache.PanacheEntityBase;
 import jakarta.persistence.*;
 
@@ -25,13 +29,16 @@ public class PublicacaoEntity extends PanacheEntityBase {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "usuario_id", nullable = false)
+    @JsonIgnore
     public UsuarioEntity usuario;
 
     @OneToMany(mappedBy = "publicacao", cascade = CascadeType.ALL, orphanRemoval = true,fetch = FetchType.LAZY)
-    private List<ComentarioEntity> comentarios = new ArrayList<>();
+    @JsonIgnore
+    public Set<ComentarioEntity> comentarios = new HashSet<>();
 
     @OneToMany(mappedBy = "publicacao", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-    public List<LikeEntity> likes = new ArrayList<>();
+    @JsonIgnore
+    public Set<LikeEntity> likes = new HashSet<>();
 
     public static PublicacaoEntity fromDomain(Publicacao publicacao) {
 
@@ -41,8 +48,8 @@ public class PublicacaoEntity extends PanacheEntityBase {
         entity.conteudo = publicacao.getConteudo();
         entity.dataPublicacao = publicacao.getDataPublicacao();
         entity.usuario = UsuarioEntity.fromDomain(publicacao.getUsuario());
-        entity.likes = publicacao.getLikes().stream().map(LikeEntity::fromDomain).toList();
-        entity.comentarios = publicacao.getComentarios().stream().map(ComentarioEntity::fromDomain).toList();
+        entity.likes = publicacao.getLikes().stream().map(LikeEntity::fromDomain).collect(Collectors.toSet());
+        entity.comentarios = publicacao.getComentarios().stream().map(ComentarioEntity::fromDomain).collect(Collectors.toSet());
 
         return entity;
     }
@@ -50,12 +57,30 @@ public class PublicacaoEntity extends PanacheEntityBase {
     public Publicacao toDomain() {
         Publicacao publicacao = new Publicacao();
 
-        publicacao.setComentarios(this.comentarios.stream().map(like -> like.toDomain()).toList());
         publicacao.setConteudo(this.conteudo);
         publicacao.setDataPublicacao(this.dataPublicacao);
         publicacao.setId(this.id);
-        publicacao.setLikes(this.likes.stream().map(like -> like.toDomain()).toList());
         publicacao.setUsuario(this.usuario.toDomain());
+
+//        publicacao.setComentarios(this.comentarios.stream().map(like -> like.toDomain()).toList());
+//        publicacao.setLikes(this.likes.stream().map(like -> like.toDomain()).toList());
+
+        publicacao.setComentarios(
+                this.comentarios != null ?
+                        this.comentarios.stream().map(ComentarioEntity::toDomain).toList() :
+                        new ArrayList<>()
+        );
+
+        publicacao.setLikes(
+                this.likes != null ?
+                        this.likes.stream().map(LikeEntity::toDomain).toList() :
+                        new ArrayList<>()
+        );
+
+
+//
+//        publicacao.setComentarios(new ArrayList<>()); // Lista vazia
+//        publicacao.setLikes(new ArrayList<>());
         return publicacao;
     }
 

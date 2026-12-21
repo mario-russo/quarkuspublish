@@ -21,7 +21,7 @@ public class FeedGlobalResource {
     private IFeedGlobalUseCase feedUseCase;
 
     @Path("/global")
-    @RolesAllowed("USER")
+//    @RolesAllowed("USER")
     @GET
     public Response buscaFeed(
             @QueryParam("pagina") @DefaultValue("0") int pagina,
