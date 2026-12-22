@@ -47,3 +47,15 @@ export interface Publicacao {
   comentarios: comentarios[];
   dataPublicacao: string;
 }
+
+export interface FeedItem {
+  publicacao_id: number;
+  usuario: usuario;
+  conteudo: string;
+  totalLikes: number;
+  totalComentarios: number;
+  curtidoPeloUsuario: boolean;
+  dataPublicacao: string;
+}
+
+export type PostCardItem = Publicacao | FeedItem;

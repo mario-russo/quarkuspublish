@@ -1,6 +1,7 @@
 package com.br.mariorusso.adapter.in.rest.comentarios;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 
 import com.br.mariorusso.application.usecase.ComentarioUseCase;
@@ -14,11 +15,13 @@ import com.br.mariorusso.application.ports.in.ServiceCore;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.DefaultValue;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import org.eclipse.microprofile.jwt.Claim;
@@ -30,6 +33,7 @@ import org.eclipse.microprofile.jwt.ClaimValue;
 public class ComentarioResource {
 
     private final ServiceCore<Comentario> service;
+    private final ComentarioUseCase comentarioUseCase;
     private final ServiceCore<Publicacao> servicePub;
     private final ServiceCore<Usuario> serviceUser;
 
@@ -38,8 +42,9 @@ public class ComentarioResource {
     ClaimValue<Long> clamId;
 
     @Inject
-    public  ComentarioResource(ComentarioUseCase service, PublicacaoUseCase servicePub, UsuarioUseCase serviceUser){
+    public ComentarioResource(ComentarioUseCase service, PublicacaoUseCase servicePub, UsuarioUseCase serviceUser){
         this.service = service;
+        this.comentarioUseCase = service;
         this.servicePub = servicePub;
         this.serviceUser = serviceUser;
     }
@@ -81,6 +86,21 @@ public class ComentarioResource {
     public Response BuscacomentarioPorId(@PathParam("id")Long id){
         Comentario comentario = service.findById(id);
         return Response.ok(comentario).build();
+    }
+
+    @Path("/publicacao/{publicacaoId}")
+    @GET
+    public Response buscaComentariosPorPublicacao(
+            @PathParam("publicacaoId") Long publicacaoId,
+            @QueryParam("pagina") @DefaultValue("0") int pagina,
+            @QueryParam("tamanho") @DefaultValue("10") int tamanho
+    ) {
+        List<ComentaioDtoOut> response = comentarioUseCase
+                .findByPublicacaoId(publicacaoId, pagina, tamanho)
+                .stream()
+                .map(ComentaioDtoOut::from)
+                .toList();
+        return Response.ok(response).build();
     }
     
 }

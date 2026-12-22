@@ -1,5 +1,5 @@
 <template>
-   <Skelleton-card-post v-if="skeleton"/>
+  <Skelleton-card-post v-if="skeleton" />
   <div v-else class="row justify-center q-pt-md">
     <div class="col-12 col-md-8 col-lg-6">
       <CreatePost />
@@ -16,8 +16,22 @@
       </div>
 
       <q-card v-for="post in posts" :key="post.publicacao_id" class="q-mb-md">
-        <PostCard :post="post" @salva-like="atualizaPublicacao" @salva-post="atualizaPublicacao"/>
+        <PostCard
+          :post="post"
+          @salva-like="atualizaPublicacao"
+          @salva-post="atualizaPublicacao"
+        />
       </q-card>
+
+      <div v-if="temMais" class="row justify-center q-my-md">
+        <q-btn
+          outline
+          color="primary"
+          label="Carregar mais publicações"
+          :loading="carregandoMais"
+          @click="carregarMais"
+        />
+      </div>
     </div>
   </div>
 </template>
@@ -26,41 +40,56 @@
 import { ref, onMounted } from 'vue';
 import CreatePost from 'components/feed/CreatePost.vue';
 import PostCard from 'components/feed/PostCard.vue';
-import type { Publicacao } from 'components/feed/types';
+import type { FeedItem, PostCardItem } from 'components/feed/types';
 import { buscaFeedGlobal } from 'src/domain/feed/FeedGlobal';
-import  SkelletonCardPost from './SkeletonCardPost.vue'
+import SkelletonCardPost from './SkeletonCardPost.vue';
 
-const posts = ref<Publicacao[]>([]);
+const posts = ref<FeedItem[]>([]);
 
 const pagina = ref(0);
-const tamanho = ref(100);
-const skeleton = ref(false)
+const tamanho = ref(20);
+const skeleton = ref(false);
+const carregandoMais = ref(false);
+const temMais = ref(true);
 
 const sortBy = ref('recent');
 const sortOptions = ['recent', 'popular', 'following'];
 
-const loadingPage = async () => {
+const loadingPage = async (reset = true) => {
   const response = await buscaFeedGlobal(pagina.value, tamanho.value);
-  posts.value = response;
+  posts.value = reset ? response : [...posts.value, ...response];
+  temMais.value = response.length === tamanho.value;
 };
 
-const atualizaPublicacao = (postAtualizado: Publicacao) => {
+const carregarMais = async () => {
+  if (carregandoMais.value || !temMais.value) {
+    return;
+  }
+  carregandoMais.value = true;
+  try {
+    pagina.value += 1;
+    await loadingPage(false);
+  } finally {
+    carregandoMais.value = false;
+  }
+};
+
+const atualizaPublicacao = (postAtualizado: PostCardItem) => {
+  if (!('totalLikes' in postAtualizado)) {
+    return;
+  }
   const findIndex = posts.value.findIndex((e) => e.publicacao_id === postAtualizado.publicacao_id);
   if (findIndex !== -1) {
-    const post = posts.value[findIndex];
-
-    if (post) {
-      post.likes.length = postAtualizado.likes.length;
-      post.likes = postAtualizado.likes;
-      post.comentarios = postAtualizado.comentarios;
-    }
+    posts.value[findIndex] = postAtualizado;
   }
 };
 
 onMounted(async () => {
-  skeleton.value = !skeleton.value
-  await loadingPage();
-  skeleton.value = !skeleton.value
-
+  skeleton.value = true;
+  try {
+    await loadingPage(true);
+  } finally {
+    skeleton.value = false;
+  }
 });
 </script>

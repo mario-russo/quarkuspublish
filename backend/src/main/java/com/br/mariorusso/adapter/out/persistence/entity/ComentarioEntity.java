@@ -54,11 +54,12 @@ public class ComentarioEntity extends PanacheEntityBase {
         Usuario user = new Usuario();
         user.setId(this.usuario.id);
         user.setNome(this.usuario.nome);
+        user.setEmail(this.usuario.email);
 
         Publicacao p = new Publicacao();
-        p.setId(this.publicacao.id);
-        p.setUsuario(this.publicacao.usuario.toDomain());
-        p.setConteudo(this.conteudo);
+        if (this.publicacao != null) {
+            p.setId(this.publicacao.id);
+        }
 
         Comentario comentario = new Comentario();
         comentario.setId(this.id);
