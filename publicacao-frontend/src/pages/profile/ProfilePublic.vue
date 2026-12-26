@@ -33,7 +33,7 @@ import { buscaPerfilPorId, type Perfil } from 'src/domain/PerfilService';
 import { buscaUsuarioPorId } from 'src/domain/usuario/UsuarioService';
 import { publishUser } from 'src/domain/publishUser';
 import PostCard from 'src/components/feed/PostCard.vue';
-import type { Publicacao } from 'src/components/feed/types';
+import type { PostCardItem, Publicacao } from 'src/components/feed/types';
 import { useRoute, useRouter } from 'vue-router';
 import axios from 'axios';
 import SkeletonCardPost from 'src/components/SkeletonCardPost.vue';
@@ -102,7 +102,10 @@ const verPublicacoes = async () => {
   }
 };
 
-const atualizaPublicacao = (postAtualizado: Publicacao) => {
+const atualizaPublicacao = (postAtualizado: PostCardItem) => {
+  if (!('likes' in postAtualizado)) {
+    return;
+  }
   const findIndex = publicacoes.value.findIndex(
     (e) => e.publicacao_id === postAtualizado.publicacao_id,
   );

@@ -98,18 +98,13 @@ public class PublicacaoResource {
     }
     @GET
     @Path("/user/{id}")
-    public  Response buscaPublicacaoDoUsuario(@PathParam("id") Long id){
-
-            String key = "usuario.id";
-            List<Publicacao> response = publicacaoUseCase.findByfield(key, id);
-
+    public Response buscaPublicacaoDoUsuario(@PathParam("id") Long id){
         List<PublicacaoDtoOut> dto = publicacaoUseCase.findByfield("usuario.id", id)
                 .stream()
                 .sorted(Comparator.comparing(Publicacao::getDataPublicacao).reversed())
                 .map(PublicacaoDtoOut::dtoOut)
                 .toList();
 
-            return  Response.ok(dto).build();
-
+        return Response.ok(dto).build();
     }
 }

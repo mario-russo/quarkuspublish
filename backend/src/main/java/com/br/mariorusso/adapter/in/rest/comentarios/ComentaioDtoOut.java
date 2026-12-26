@@ -21,8 +21,8 @@ public record ComentaioDtoOut(
                 comentario.getId(),
                 comentario.getConteudo(),
                 comentario.getDataComentario(),
-                UsuarioDtoOut.dtoOut(comentario.getUsuario()),
-                PublicacaoDtoOut.dtoOut(comentario.getPublicacao())
+                comentario.getUsuario() != null ? UsuarioDtoOut.dtoOut(comentario.getUsuario()) : null,
+                null
         );
     }
 }
